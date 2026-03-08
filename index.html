@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logic Escape Room | คฤหาสน์ตรรกศาสตร์</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --box-bg: #1e293b;
+            --primary: #3b82f6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * { box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex; justify-content: center; align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: radial-gradient(circle at 50% 0%, #1e293b 0%, #0f172a 70%);
+        }
+
+        #app-container {
+            width: 100%; max-width: 500px;
+            min-height: 600px;
+            background-color: var(--box-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5), 0 0 15px rgba(59, 130, 246, 0.2);
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screen { display: none; animation: fadeIn 0.5s ease-in-out; }
+        .screen.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1, h2 { text-align: center; margin-top: 0; text-shadow: 0 0 10px rgba(255,255,255,0.2); }
+        h1 { color: #60a5fa; font-size: 2rem; }
+        
+        p { line-height: 1.6; color: var(--text-muted); }
+        .story-text { background: #0f172a; padding: 15px; border-left: 4px solid var(--primary); border-radius: 5px; margin-bottom: 20px; font-size: 0.95rem; color: #cbd5e1;}
+        .equation { text-align: center; font-size: 1.5rem; letter-spacing: 2px; color: #fbbf24; margin: 20px 0; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 10px; border: 1px dashed #fbbf24;}
+
+        /* Buttons */
+        .btn {
+            display: block; width: 100%; padding: 15px;
+            border: none; border-radius: 10px;
+            background: var(--primary); color: white;
+            font-size: 1.1rem; font-weight: 600; cursor: pointer;
+            transition: all 0.3s; margin-bottom: 15px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .btn:hover { background: #2563eb; transform: translateY(-2px); box-shadow: 0 6px 12px rgba(59, 130, 246, 0.4); }
+        .btn-danger { background: var(--danger); }
+        .btn-danger:hover { background: #dc2626; box-shadow: 0 6px 12px rgba(239, 68, 68, 0.4); }
+
+        /* Switches */
+        .switch-container { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 15px 20px; border-radius: 10px; margin-bottom: 15px; }
+        .switch-label { font-size: 1.2rem; font-weight: 600; }
+        .switch { position: relative; display: inline-block; width: 60px; height: 34px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #475569; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 26px; width: 26px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--success); box-shadow: 0 0 10px var(--success); }
+        input:checked + .slider:before { transform: translateX(26px); }
+
+        /* Status & Effects */
+        .state-text { font-size: 0.9rem; font-weight: 600; margin-left: 10px; width: 40px; text-align: right; }
+        .true-text { color: var(--success); }
+        .false-text { color: var(--danger); }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+        .shake-effect { animation: shake 0.5s ease-in-out; }
+
+        .toast {
+            position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
+            padding: 10px 20px; border-radius: 20px; font-weight: bold;
+            opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 100;
+        }
+        .toast-error { background: rgba(239, 68, 68, 0.9); color: white; }
+        .toast-success { background: rgba(16, 185, 129, 0.9); color: white; }
+
+        /* MCQ */
+        .mcq-btn { background: #334155; border: 1px solid #475569; text-align: left; font-size: 1rem; }
+        .mcq-btn:hover { background: #475569; }
+
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <div id="toast" class="toast"></div>
+
+    <div id="screen-home" class="screen active">
+        <h1>Logic Escape Room</h1>
+        <div style="text-align: center; margin: 30px 0;">
+            <div style="font-size: 5rem;">🚪🔒</div>
+            <p>คฤหาสน์ตรรกศาสตร์ปริศนา</p>
+        </div>
+        <button class="btn" onclick="showScreen('screen-howto')">วิธีเล่น</button>
+        <button class="btn btn-danger" onclick="startGame()">เริ่มเกม</button>
+    </div>
+
+    <div id="screen-howto" class="screen">
+        <h2>วิธีเล่น</h2>
+        <div class="story-text">
+            คุณตื่นขึ้นมาในคฤหาสน์ปิดตาย การจะเปิดประตูแต่ละบาน คุณต้องตั้งค่า <b>"สวิตช์ความจริง"</b> ให้ถูกต้อง<br><br>
+            🗝️ <b>กฎการไขรหัส:</b><br>
+            • สวิตช์เลื่อนไปทางขวา = จริง (T)<br>
+            • สวิตช์เลื่อนไปทางซ้าย = เท็จ (F)<br>
+            • คุณต้องอ่านคำใบ้และตั้งค่าสวิตช์เพื่อให้สมการตรรกศาสตร์มีค่าความจริงเป็น <b>"จริง (True)"</b> เท่านั้น<br>
+            • สัญลักษณ์พื้นฐาน: ∧ (และ), ∨ (หรือ), → (ถ้า...แล้ว), ↔ (ก็ต่อเมื่อ), ~ (นิเสธ/ตรงข้าม)
+        </div>
+        <button class="btn" onclick="showScreen('screen-home')">กลับหน้าหลัก</button>
+    </div>
+
+    <div id="screen-game" class="screen">
+        <h2 id="level-title">ด่านที่ 1</h2>
+        <div id="level-story" class="story-text">เรื่องราว...</div>
+        <div id="level-equation" class="equation">A ∧ ~B</div>
+        
+        <div id="switches-container">
+            </div>
+
+        <div id="mcq-container" style="display: none;">
+            </div>
+
+        <button id="submit-btn" class="btn btn-danger" onclick="checkAnswer()">ปลดล็อกประตู 🔓</button>
+    </div>
+
+    <div id="screen-end" class="screen">
+        <h1>🎉 หนีรอดสำเร็จ! 🎉</h1>
+        <div class="story-text" style="text-align: center;">
+            <div style="font-size: 4rem; margin-bottom: 10px;">🗝️🏃‍♂️</div>
+            คุณได้พิสูจน์แล้วว่าคุณคือผู้เชี่ยวชาญด้านตรรกศาสตร์!<br>
+            ประตูคฤหาสน์เปิดออก แสงสว่างสาดส่องเข้ามา...
+        </div>
+        <button class="btn" onclick="location.reload()">เล่นอีกครั้ง</button>
+    </div>
+</div>
+
+<script>
+    // ข้อมูลด่านต่างๆ
+    const levels = [
+        {
+            type: 'switches',
+            title: 'ด่าน 1: ห้องใต้ดิน (และ, นิเสธ)',
+            story: 'คุณพบแผงวงจรที่มีรอยเลือดเขียนไว้ว่า "ประตูนี้รักความจริง... ต้องเปิดสวิตช์ A และปิดสวิตช์ B เท่านั้น ประตูจึงจะยอมรับ"',
+            equation: 'A ∧ ~B',
+            vars: ['A', 'B'],
+            check: (v) => v.A === true && v.B === false
+        },
+        {
+            type: 'switches',
+            title: 'ด่าน 2: โถงทางเดิน (ถ้า...แล้ว, และ)',
+            story: 'มีเสียงกระซิบในความมืด: "ถ้า A เป็นจริงแล้ว B ต้องเป็นจริง... แต่จงจำไว้ A เป็นความจริงเสมอ ส่วน C นั้นหลอกลวง (เท็จ)"',
+            equation: '(A → B) ∧ A ∧ ~C',
+            vars: ['A', 'B', 'C'],
+            check: (v) => (v.A ? v.B : true) && v.A === true && v.C === false
+        },
+        {
+            type: 'switches',
+            title: 'ด่าน 3: ห้องสมุดแห่งความลวง (ก็ต่อเมื่อ)',
+            story: 'กระดาษโน้ตระบุว่า: "A ก็ต่อเมื่อ B, และ ถ้านิเสธของ C เป็นจริง จะทำให้เกิด D... ความลับคือ B และ D เป็นความเท็จเสมอ!"',
+            equation: '(A ↔ B) ∧ (~C → D) ∧ ~B ∧ ~D',
+            vars: ['A', 'B', 'C', 'D'],
+            check: (v) => (v.A === v.B) && (!v.C ? v.D : true) && v.B === false && v.D === false
+        },
+        {
+            type: 'mcq',
+            title: 'ด่าน 4: ประตูบานสุดท้าย (สัจนิรันดร์)',
+            story: 'ด่านสุดท้ายไม่มีสวิตช์! กุญแจมาสเตอร์คีย์คือ "สัจนิรันดร์" (สมการที่เป็นจริงเสมอไม่ว่าตัวแปรจะเป็นอะไร) จงเลือกกุญแจที่ถูกต้องเพื่อหนีออกไป!',
+            equation: 'Master Key ?',
+            choices: [
+                { text: 'A ∧ ~A (เกิดข้อขัดแย้งเสมอ)', isCorrect: false },
+                { text: 'A → (A ∨ B) (สัจนิรันดร์)', isCorrect: true },
+                { text: '(A ∨ B) → A (ไม่แน่ไม่นอน)', isCorrect: false }
+            ]
+        }
+    ];
+
+    let currentLevel = 0;
+    let currentVars = {};
+
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    function showToast(message, isSuccess) {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.className = `toast ${isSuccess ? 'toast-success' : 'toast-error'}`;
+        toast.style.opacity = '1';
+        setTimeout(() => toast.style.opacity = '0', 2000);
+    }
+
+    function startGame() {
+        currentLevel = 0;
+        loadLevel();
+        showScreen('screen-game');
+    }
+
+    function loadLevel() {
+        const level = levels[currentLevel];
+        document.getElementById('level-title').textContent = level.title;
+        document.getElementById('level-story').innerHTML = level.story;
+        document.getElementById('level-equation').textContent = level.equation;
+
+        const swContainer = document.getElementById('switches-container');
+        const mcqContainer = document.getElementById('mcq-container');
+        const submitBtn = document.getElementById('submit-btn');
+
+        swContainer.innerHTML = '';
+        mcqContainer.innerHTML = '';
+        currentVars = {};
+
+        if (level.type === 'switches') {
+            swContainer.style.display = 'block';
+            mcqContainer.style.display = 'none';
+            submitBtn.style.display = 'block';
+
+            level.vars.forEach(v => {
+                currentVars[v] = false; // ค่าเริ่มต้นเป็น False
+                swContainer.innerHTML += `
+                    <div class="switch-container">
+                        <span class="switch-label">สวิตช์ ${v}</span>
+                        <div style="display:flex; align-items:center;">
+                            <label class="switch">
+                                <input type="checkbox" id="var-${v}" onchange="updateVar('${v}')">
+                                <span class="slider"></span>
+                            </label>
+                            <span id="text-${v}" class="state-text false-text">F</span>
+                        </div>
+                    </div>
+                `;
+            });
+        } else if (level.type === 'mcq') {
+            swContainer.style.display = 'none';
+            mcqContainer.style.display = 'block';
+            submitBtn.style.display = 'none'; // ซ่อนปุ่ม เพราะจะใช้กดที่ตัวเลือกเลย
+
+            level.choices.forEach((choice, index) => {
+                mcqContainer.innerHTML += `
+                    <button class="btn mcq-btn" onclick="checkMCQ(${index})">
+                        ${choice.text}
+                    </button>
+                `;
+            });
+        }
+    }
+
+    function updateVar(v) {
+        const isChecked = document.getElementById(`var-${v}`).checked;
+        currentVars[v] = isChecked;
+        const textSpan = document.getElementById(`text-${v}`);
+        textSpan.textContent = isChecked ? 'T' : 'F';
+        textSpan.className = `state-text ${isChecked ? 'true-text' : 'false-text'}`;
+    }
+
+    function checkAnswer() {
+        const level = levels[currentLevel];
+        const isCorrect = level.check(currentVars);
+
+        handleResult(isCorrect);
+    }
+
+    function checkMCQ(selectedIndex) {
+        const level = levels[currentLevel];
+        const isCorrect = level.choices[selectedIndex].isCorrect;
+        
+        handleResult(isCorrect);
+    }
+
+    function handleResult(isCorrect) {
+        const appContainer = document.getElementById('app-container');
+
+        if (isCorrect) {
+            showToast('ปลดล็อกสำเร็จ!', true);
+            setTimeout(() => {
+                currentLevel++;
+                if (currentLevel < levels.length) {
+                    loadLevel();
+                } else {
+                    showScreen('screen-end');
+                }
+            }, 1500);
+        } else {
+            showToast('รหัสผ่านผิดพลาด! ระบบปฏิเสธ', false);
+            appContainer.classList.add('shake-effect');
+            setTimeout(() => appContainer.classList.remove('shake-effect'), 500);
+        }
+    }
+</script>
+
+</body>
+</html>
+    
+  </body>
+  
+</html>
